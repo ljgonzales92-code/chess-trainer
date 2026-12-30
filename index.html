@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1f2328" />
+    <meta name="description" content="Opening explorer: what people play at your rating, what the engine thinks, and why." />
+    <link rel="icon" href="/chess-trainer/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/chess-trainer/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/chess-trainer/apple-touch-icon-180x180.png" />
+    <!-- iPad/iPhone: run full-screen when added to the home screen -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Chess" />
+    <title>Chess Trainer · Opening Explorer</title>
+    <script type="module" crossorigin src="/chess-trainer/assets/index-DyisEGr-.js"></script>
+    <link rel="stylesheet" crossorigin href="/chess-trainer/assets/index-BvmMYJ75.css">
+  <link rel="manifest" href="/chess-trainer/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/chess-trainer/registerSW.js"></script></head>
+  <body>
+    <header class="topbar">
+      <h1>♞ Opening Explorer</h1>
+      <div class="top-actions">
+        <button id="btn-browse" class="btn">🔎 Browse<span class="btn-label"> openings</span></button>
+        <button id="btn-settings" class="btn icon" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- Current opening name + the moves played so far.
+         On the phone both are kept to one line each, so the board below never moves. -->
+    <section class="opening-bar">
+      <div id="opening-name" class="opening-name"></div>
+      <nav id="breadcrumb" class="breadcrumb" aria-label="Moves played"></nav>
+    </section>
+
+    <main class="layout">
+      <!-- LEFT: the board -->
+      <section class="board-col">
+        <div class="board-wrap"><div id="board"></div></div>
+        <div class="board-controls">
+          <div class="nav">
+            <button class="btn" id="btn-start" title="Start position">⏮</button>
+            <button class="btn" id="btn-back" title="Back (←)">◀</button>
+            <button class="btn" id="btn-fwd" title="Forward (→)">▶</button>
+            <button class="btn" id="btn-flip" title="Flip board">⇅</button>
+          </div>
+          <div class="seg" id="heat-seg" title="Heatmap: how often pieces move from / to each square">
+            <span class="seg-label">Heatmap</span>
+            <button data-v="off">Off</button><button data-v="from">From</button><button data-v="to">To</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT (laptop) / BELOW THE BOARD (phone): tabs + filters + content.
+           On the phone this panel fills the rest of the screen and scrolls by itself. -->
+      <section class="tree-col">
+        <div class="panel-head">
+          <div class="tabs" id="view-tabs">
+            <button data-v="list">Moves</button><button data-v="diagram">Diagram</button><button data-v="about">About</button>
+          </div>
+          <div class="filters">
+            <label class="pick" title="Lichess rating of the players whose games are counted (blitz, rapid and classical together)">Rating
+              <select id="band-select">
+                <option value="1000">1000–1199</option><option value="1200">1200–1399</option><option value="1400">1400–1599</option>
+                <option value="1600">1600–1799</option><option value="1800">1800–1999</option><option value="2000">2000–2199</option>
+                <option value="2200">2200–2499</option><option value="2500">2500+</option><option value="masters">Masters</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-body">
+        <div id="notice" class="notice" hidden></div>
+        <div id="piece-filter" class="piece-filter" hidden></div>
+        <p id="data-note" class="data-note"></p>
+
+        <div id="view-list">
+          <div class="tree-head">
+            <span></span><span>Move</span><span>Played</span><span>Games</span><span title="White wins · draws · Black wins">Results</span><span>Engine</span>
+          </div>
+          <ul id="tree" class="tree"></ul>
+          <p class="legend">
+            <span class="badge good">✓</span> popular &amp; engine-approved ·
+            <span class="badge bad">⚠</span> popular but dubious ·
+            <span class="badge engine">⚙</span> good but rarely played. Engine % = win chance for the side moving.
+          </p>
+        </div>
+        <div id="view-diagram" hidden></div>
+        <div id="view-about" class="about" hidden></div>
+
+        <div id="engine-status" class="engine-status"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Browse-by-name dialog -->
+    <dialog id="browse-dialog" class="dialog">
+      <div class="dialog-head">
+        <input id="browse-search" type="search" placeholder="Search: Italian, Sicilian, London…" autocomplete="off" />
+        <!-- autofocus here (not on the search box) so the phone keyboard only opens when you tap the search box -->
+        <button class="btn" autofocus onclick="this.closest('dialog').close()">Close</button>
+      </div>
+      <div id="browse-filters" class="browse-filters"></div>
+      <ul id="browse-list" class="browse-list"></ul>
+    </dialog>
+
+    <!-- Settings dialog -->
+    <dialog id="settings-dialog" class="dialog small">
+      <h2>Settings</h2>
+      <label for="token-input">Lichess API token</label>
+      <input id="token-input" type="password" autocomplete="off" placeholder="lip_…" />
+      <p class="hint">
+        Lichess needs a free personal token for opening statistics. Make one at
+        <a href="https://lichess.org/account/oauth/token/create?description=Chess+Trainer" target="_blank" rel="noopener">lichess.org → Preferences → API access tokens</a>
+        (no permissions need ticking). It is stored only in this browser. On the laptop you can also put it in <code>.env.local</code> (see README).
+      </p>
+      <div class="dialog-actions">
+        <button class="btn" id="token-save">Save</button>
+        <button class="btn" onclick="this.closest('dialog').close()">Cancel</button>
+      </div>
+    </dialog>
+
+  </body>
+</html>
